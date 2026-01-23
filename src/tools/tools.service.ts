@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { createDto } from "./dto/createDto"
+import { updateDto } from "./dto/updateDto"
 
 @Injectable()
 export class ToolsService {
@@ -43,5 +44,20 @@ export class ToolsService {
     })
 
     return tools
+  }
+
+  async update(toolId: number, body: updateDto) {
+    await this.prisma.tools.findFirstOrThrow({ where: { id: toolId } })
+
+    const cleanBody = Object.fromEntries(Object.entries(body).filter(([__, value]) => value !== undefined))
+
+    return this.prisma.tools.update({
+      where: { id: toolId },
+      data: {
+        ...cleanBody,
+        ...(body.category_id && { categories: { connect: { id: body.category_id } } }),
+      },
+      include: { categories: { select: { name: true } } },
+    })
   }
 }

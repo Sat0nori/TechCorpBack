@@ -1,6 +1,7 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post, Query } from "@nestjs/common"
+import { Body, Controller, Get, Param, ParseIntPipe, Post, Put, Query } from "@nestjs/common"
 import { ToolsService } from "./tools.service"
 import { createDto } from "./dto/createDto"
+import { updateDto } from "./dto/updateDto"
 
 @Controller("api")
 export class ToolsController {
@@ -70,6 +71,15 @@ export class ToolsController {
   @Post("tools")
   async create(@Body() body: createDto) {
     const tools = await this.toolsService.create(body)
+    const { category_id, categories, ...new_tools } = tools
+    const { id, name, description, vendor, website_url, ...format_tools } = new_tools
+    return { id, name, description, vendor, website_url, categories: categories.name, ...format_tools }
+  }
+
+  @Put("tools/:id")
+  async updateTools(@Param("id", ParseIntPipe) toolsId: number, @Body() body: updateDto) {
+    console.log(body)
+    const tools = await this.toolsService.update(toolsId, body)
     const { category_id, categories, ...new_tools } = tools
     const { id, name, description, vendor, website_url, ...format_tools } = new_tools
     return { id, name, description, vendor, website_url, categories: categories.name, ...format_tools }
