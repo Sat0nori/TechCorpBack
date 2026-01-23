@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, NotFoundException } from "@nestjs/common"
 import { PrismaService } from "prisma/prisma.service"
 import { createDto } from "./dto/createDto"
 import { updateDto } from "./dto/updateDto"
@@ -14,7 +14,7 @@ export class ToolsService {
   }
 
   async findById(id: number) {
-    return this.prisma.tools.findUniqueOrThrow({
+    const tool = await this.prisma.tools.findUnique({
       where: { id },
       include: {
         categories: {
@@ -28,11 +28,15 @@ export class ToolsService {
         },
       },
     })
+    if (!tool) throw new NotFoundException(`Tool with ID ${id} not exist`)
+    return tool
   }
 
   async create(body: createDto) {
     const { category_id, website_url, ...new_body } = body
-    await this.prisma.tools.findFirstOrThrow({ where: { category_id } })
+    const exist = await this.prisma.tools.findFirst({ where: { category_id } })
+    if (!exist) throw new NotFoundException(`Category with ID ${category_id} not exist`)
+
     const tools = await this.prisma.tools.create({
       data: {
         ...new_body,
@@ -47,7 +51,8 @@ export class ToolsService {
   }
 
   async update(toolId: number, body: updateDto) {
-    await this.prisma.tools.findFirstOrThrow({ where: { id: toolId } })
+    const exist = await this.prisma.tools.findFirst({ where: { id: toolId } })
+    if (!exist) throw new NotFoundException(`Tool with ID ${toolId} not exist`)
 
     const cleanBody = Object.fromEntries(Object.entries(body).filter(([__, value]) => value !== undefined))
 

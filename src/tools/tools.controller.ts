@@ -78,7 +78,6 @@ export class ToolsController {
 
   @Put("tools/:id")
   async updateTools(@Param("id", ParseIntPipe) toolsId: number, @Body() body: updateDto) {
-    console.log(body)
     const tools = await this.toolsService.update(toolsId, body)
     const { category_id, categories, ...new_tools } = tools
     const { id, name, description, vendor, website_url, ...format_tools } = new_tools
